@@ -1,6 +1,5 @@
 import express from 'express';
 import axios from 'axios';
-import { authenticate } from '../middleware/auth.js';
 import BillingRecord from '../models/BillingRecord.js';
 import BillingAccount from '../models/BillingAccount.js';
 import { subDays, startOfDay, endOfDay } from 'date-fns';
@@ -8,7 +7,7 @@ import { subDays, startOfDay, endOfDay } from 'date-fns';
 const router = express.Router();
 
 // Get dashboard data
-router.get('/dashboard', authenticate, async (req, res) => {
+router.get('/dashboard', async (req, res) => {
   try {
     const { range = '30days' } = req.query;
     
@@ -19,14 +18,13 @@ router.get('/dashboard', authenticate, async (req, res) => {
     const startDate = startOfDay(subDays(new Date(), daysBack));
     const endDate = endOfDay(new Date());
 
-    // Get all billing records for user
+    // Get all billing records
     const records = await BillingRecord.find({
-      userId: req.userId,
       date: { $gte: startDate, $lte: endDate },
     });
 
     // Get billing accounts
-    const accounts = await BillingAccount.find({ userId: req.userId });
+    const accounts = await BillingAccount.find({});
 
     // Calculate totals
     const totalCost = records.reduce((sum, record) => sum + record.cost, 0);
@@ -92,7 +90,7 @@ router.get('/dashboard', authenticate, async (req, res) => {
 });
 
 // Sync billing data from Python service
-router.post('/sync', authenticate, async (req, res) => {
+router.post('/sync', async (req, res) => {
   try {
     const { accountId } = req.body;
 
@@ -101,7 +99,6 @@ router.post('/sync', authenticate, async (req, res) => {
       `${process.env.PYTHON_SERVICE_URL}/sync`,
       {
         accountId,
-        userId: req.userId,
       }
     );
 
@@ -109,7 +106,6 @@ router.post('/sync', authenticate, async (req, res) => {
     if (response.data.records) {
       const records = response.data.records.map((record) => ({
         ...record,
-        userId: req.userId,
       }));
 
       await BillingRecord.insertMany(records, { ordered: false }).catch((err) => {
@@ -126,9 +122,9 @@ router.post('/sync', authenticate, async (req, res) => {
 });
 
 // Get accounts
-router.get('/accounts', authenticate, async (req, res) => {
+router.get('/accounts', async (req, res) => {
   try {
-    const accounts = await BillingAccount.find({ userId: req.userId });
+    const accounts = await BillingAccount.find({});
     res.json(accounts);
   } catch (error) {
     console.error('[v0] Get accounts error:', error);
@@ -137,12 +133,11 @@ router.get('/accounts', authenticate, async (req, res) => {
 });
 
 // Add AWS account
-router.post('/accounts', authenticate, async (req, res) => {
+router.post('/accounts', async (req, res) => {
   try {
     const { accountId, accountName, accessKey, secretKey } = req.body;
 
     const account = new BillingAccount({
-      userId: req.userId,
       accountId,
       accountName,
       status: 'syncing',

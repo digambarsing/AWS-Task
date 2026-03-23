@@ -18,17 +18,26 @@ export default function Dashboard() {
   const fetchDashboardData = async () => {
     try {
       setLoading(true);
-      const response = await axios.get('/api/billing/dashboard', {
+
+      const response = await axios.get('http://localhost:5000/api/billing/dashboard', {
         params: { range: dateRange },
         headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`,
+          'Content-Type': 'application/json',
         },
       });
       setData(response.data);
       setError(null);
     } catch (err) {
-      console.error('[v0] Dashboard fetch error:', err);
-      setError(err.message);
+      console.error('[v0] Dashboard fetch error:', {
+        status: err.response?.status,
+        statusText: err.response?.statusText,
+        data: err.response?.data,
+        message: err.message,
+        config: err.config?.url,
+      });
+      
+      const errorMessage = err.response?.data?.error || err.response?.statusText || err.message || 'Unknown error occurred';
+      setError(`Error (${err.response?.status || 'Unknown'}): ${errorMessage}`);
     } finally {
       setLoading(false);
     }

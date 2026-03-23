@@ -4,10 +4,7 @@ export const connectDB = async () => {
   try {
     const uri = process.env.MONGODB_URI || 'mongodb://localhost:27017/aws-billing';
     
-    await mongoose.connect(uri, {
-      useNewUrlParser: true,
-      useUnifiedTopology: true,
-    });
+    await mongoose.connect(uri);
     
     console.log('[v0] MongoDB connected successfully');
     return true;
