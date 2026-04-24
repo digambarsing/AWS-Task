@@ -10,6 +10,8 @@ const BillingAccountSchema = new mongoose.Schema(
     accountId: {
       type: String,
       required: true,
+
+
       unique: true,
     },
     accountName: {
@@ -43,8 +45,7 @@ const BillingAccountSchema = new mongoose.Schema(
     services: [
       {
         serviceName: String,
-        cost: Number,
-        percentage: Number,
+        cost: Number
       },
     ],
     createdAt: { type: Date, default: Date.now },

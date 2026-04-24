@@ -20,14 +20,14 @@ export default function ServiceBreakdown({ data }) {
 
       {data && data.length > 0 ? (
         <div>
-          <ResponsiveContainer width="100%" height={250}>
+          <ResponsiveContainer width="100%" height={146}>
             <PieChart>
               <Pie
                 data={data}
                 cx="50%"
                 cy="50%"
-                innerRadius={60}
-                outerRadius={100}
+                innerRadius={35}
+                outerRadius={55}
                 paddingAngle={2}
                 dataKey="value"
               >
@@ -46,7 +46,11 @@ export default function ServiceBreakdown({ data }) {
             </PieChart>
           </ResponsiveContainer>
 
-          <div className="mt-4 space-y-2">
+          {/* Scrollable service list */}
+          <div
+            className="mt-4 space-y-2 overflow-y-auto"
+            style={{ maxHeight: "252px", paddingRight: "8px" }}
+          >
             {data.map((item, index) => (
               <div key={item.name} className="flex items-center justify-between text-sm">
                 <div className="flex items-center gap-2">
@@ -56,10 +60,14 @@ export default function ServiceBreakdown({ data }) {
                   ></div>
                   <span className="text-foreground/70">{item.name}</span>
                 </div>
-                <span className="text-foreground font-medium">${item.value.toFixed(2)}</span>
+
+                <span className="text-foreground font-medium">
+                  ${Number(item.value || 0).toFixed(2)}
+                </span>
               </div>
             ))}
           </div>
+
         </div>
       ) : (
         <div className="h-80 flex items-center justify-center text-muted">

@@ -1,7 +1,32 @@
-import React from 'react';
-import { Cloud, ChevronRight } from 'lucide-react';
+import React, { useState, useMemo } from 'react';
+import { Cloud, ChevronRight, Search } from 'lucide-react';
 
 export default function AccountsList({ accounts }) {
+  const [search, setSearch] = useState("");
+
+  // Filter + bring matched accounts on top
+  const filteredAccounts = useMemo(() => {
+    if (!accounts) return [];
+
+    if (!search.trim()) return accounts;
+
+    const s = search.toLowerCase();
+
+    const matched = accounts.filter(
+      acc =>
+        acc.accountName.toLowerCase().includes(s) ||
+        acc.accountId.includes(s)
+    );
+
+    const unmatched = accounts.filter(
+      acc =>
+        !acc.accountName.toLowerCase().includes(s) &&
+        !acc.accountId.includes(s)
+    );
+
+    return [...matched, ...unmatched];
+  }, [search, accounts]);
+
   return (
     <div className="glass-effect rounded-xl p-6">
       <div className="mb-6">
@@ -9,7 +34,20 @@ export default function AccountsList({ accounts }) {
         <p className="text-muted text-sm mt-1">Your AWS accounts and their current costs</p>
       </div>
 
-      {accounts && accounts.length > 0 ? (
+      {/* 🔍 Search Bar */}
+      <div className="relative mb-5">
+        <Search className="absolute left-3 top-3 text-muted w-5 h-5" />
+        <input
+          type="text"
+          placeholder="Search account name or ID..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="w-full pl-10 pr-4 py-2 rounded-lg bg-muted/20 border border-muted/30 
+                     focus:outline-none focus:ring-2 focus:ring-primary/30 text-foreground"
+        />
+      </div>
+
+      {filteredAccounts && filteredAccounts.length > 0 ? (
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
@@ -32,12 +70,12 @@ export default function AccountsList({ accounts }) {
               </tr>
             </thead>
             <tbody>
-              {accounts.map((account) => (
+              {filteredAccounts.map((account) => (
                 <tr key={account.id} className="border-b border-muted/10 hover:bg-primary/5 transition">
                   <td className="py-4 px-4">
                     <div className="flex items-center gap-2">
                       <Cloud size={18} className="text-primary" />
-                      <span className="font-medium text-foreground">{account.name}</span>
+                      <span className="font-medium text-foreground">{account.accountName}</span>
                     </div>
                   </td>
                   <td className="py-4 px-4 text-foreground/70 font-mono text-sm">
@@ -56,7 +94,7 @@ export default function AccountsList({ accounts }) {
                         ? 'bg-success/10 text-success'
                         : 'bg-warning/10 text-warning'
                     }`}>
-                      {account.status === 'active' ? 'Active' : 'Syncing'}
+                      {account.status == 'ACTIVE' ? 'Active' : 'Closed'}
                     </span>
                   </td>
                   <td className="py-4 px-4 text-right">
